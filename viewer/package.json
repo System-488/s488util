@@ -1,0 +1,15 @@
+{
+  "name": "s488util-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && esbuild viewer.ts --bundle --minify --format=iife --target=es2022 --legal-comments=eof --outfile=../src/s488util/web/viewer.js"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.27.0",
+    "three": "^0.187.0",
+    "typescript": "^6.0.3"
+  }
+}

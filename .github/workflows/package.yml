@@ -1,0 +1,48 @@
+# For other repositories to use: check a System 488 package, make its web pages, and
+# put them on GitHub Pages. See "In a GitHub Action" in the README.
+name: package
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version of s488util to use, a tag, branch or commit
+        type: string
+        default: v0
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install s488util
+        env:
+          VERSION: ${{ inputs.version }}
+        run: uv tool install "git+https://github.com/System-488/s488util@$VERSION"
+      - name: Check that system488.org can import this
+        run: s488 check
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/s488util
+          key: s488util-${{ github.sha }}
+          restore-keys: s488util-
+      - name: Make the pages
+        run: s488 pages --out _site
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

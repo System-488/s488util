@@ -1,0 +1,20 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --extra ai python -m unittest discover tests
+  viewer:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: The committed viewer.js is what viewer/ makes
+        working-directory: viewer
+        run: npm ci && npm run build && git diff --exit-code ../src/s488util/web/viewer.js
